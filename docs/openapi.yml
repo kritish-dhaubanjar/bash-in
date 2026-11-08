@@ -389,7 +389,7 @@ paths:
                           example: Acme.Health
                         type:
                           type: string
-                          example: Projecy
+                          example: Project
                         status:
                           type: string
                           example: In Progress
