@@ -507,3 +507,105 @@ paths:
                                           Subject:
                                             type: string
                                             example: Team Meeting
+
+  /search/issues:
+    servers:
+      - url: https://api.github.com
+    get:
+      summary: Get Github Reviewed Issues
+      operationId: getGithubReviewedIssues
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            example: is:pr reviewed-by:=kritish-dhaubanjar updated:>=2026-02-13
+        - name: Accept
+          in: header
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/vnd.github+json
+            default: application/vnd.github+json
+          example: application/vnd.github+json
+      responses:
+        '200':
+          description: List of Github Issues
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        title:
+                          type: string
+                        pull_request:
+                          type: object
+                          properties:
+                            url:
+                              type: string
+
+  /repos/{user}/{repo}/pulls/{id}/reviews:
+    servers:
+      - url: https://api.github.com
+    get:
+      summary: Get Github PR Reviews
+      operationId: filterGithubIssues
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: user
+          in: path
+          required: true
+          schema:
+            type: string
+            example: kritish-dhaubanjar
+          description: Username
+        - name: repo
+          in: path
+          required: true
+          schema:
+            type: string
+            example: bash-in
+          description: Repository
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            example: 13
+          description: Pull Request Id
+        - name: Accept
+          in: header
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/vnd.github+json
+            default: application/vnd.github+json
+          example: application/vnd.github+json
+      responses:
+        '200':
+          description: List of Github PR Reviews
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    user:
+                      type: object
+                      properties:
+                        login:
+                          type: string
+                    submitted_at:
+                      type: string
