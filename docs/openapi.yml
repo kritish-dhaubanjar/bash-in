@@ -16,7 +16,7 @@ components:
 paths:
   /api/auth/authorize:
     servers:
-      - url: https://vyaguta.lftechnology.com
+      - url: https://acme.lftechnology.com
     get:
       summary: Generate Authentication Tokens
       operationId: generateAuthenticationTokens
@@ -59,7 +59,7 @@ paths:
 
   /api/leave/worklogs:
     servers:
-      - url: https://vyaguta.lftechnology.com
+      - url: https://acme.lftechnology.com
     get:
       summary: Get Submitted Worklogs
       operationId: getSubmittedWorklogs
@@ -155,7 +155,7 @@ paths:
 
   /api/leave/worklogs/{worklogId}/status:
     servers:
-      - url: https://vyaguta.lftechnology.com
+      - url: https://acme.lftechnology.com
     patch:
       summary: Process Worklog
       operationId: processWorklog
@@ -187,7 +187,7 @@ paths:
 
   /api/leave/worklogs/{worklogId}:
     servers:
-      - url: https://vyaguta.lftechnology.com
+      - url: https://acme.lftechnology.com
     put:
       summary: Send Worklog
       operationId: sendWorklog
@@ -225,7 +225,7 @@ paths:
                             example: 185
                           name:
                             type: string
-                            example: Trayt.Health
+                            example: Acme.Health
                           type:
                             type: string
                             example: Project
@@ -253,7 +253,7 @@ paths:
                   worklog:
                     - involvement:
                         id: 185
-                        name: Trayt.Health
+                        name: Acme.Health
                         type: Project
                       tasks:
                         - taskType:
@@ -267,7 +267,7 @@ paths:
 
   /api/leave/calendar:
     servers:
-      - url: https://vyaguta.lftechnology.com
+      - url: https://acme.lftechnology.com
     get:
       summary: Check Calendar
       operationId: checkCalendar
@@ -363,7 +363,7 @@ paths:
 
   /api/teams/involvements:
     servers:
-      - url: https://vyaguta.lftechnology.com
+      - url: https://acme.lftechnology.com
     get:
       summary: Get Project Involvement
       operationId: getProjectInvolvement
@@ -386,7 +386,7 @@ paths:
                           example: 228
                         name:
                           type: string
-                          example: Trayt.Health
+                          example: Acme.Health
                         type:
                           type: string
                           example: Projecy
@@ -396,7 +396,7 @@ paths:
 
   /rest/api/2/search/jql:
     servers:
-      - url: https://traytinc.atlassian.net
+      - url: https://acmeinc.atlassian.net
     get:
       summary: Get Jira Issues
       operationId: getJiraIssues
@@ -408,7 +408,7 @@ paths:
           required: true
           schema:
             type: string
-          description: JQL query string (e.g., ((updated > -12h AND assignee=5ffd62b8f7ea2a0107f09a3e) OR (issuekey in updatedBy('kritishd@trayt.health', -12h))))
+          description: JQL query string (e.g., ((updated > -12h AND assignee=5ffd62b8f7ea2a0107f09a3e) OR (issuekey in updatedBy('kritishd@acme.health', -12h))))
         - name: fields
           in: query
           required: true
@@ -447,7 +447,7 @@ paths:
                               properties:
                                 name:
                                   type: string
-                                  example: Trayt.Health
+                                  example: Acme.Health
 
   /owa/published/{email}/{id}/service.svc:
     servers:
