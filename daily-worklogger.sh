@@ -337,7 +337,7 @@ while read -r credential; do
   if [ "$isPredictWorklogHoursSwitch" == "true" ]; then
     logger -p user.info "info: [$at] predict-worklog-hours for $name"
 
-    $worklog=(predictWorklogDuration "$worklog")
+    worklog=$(predictWorklogDuration "$worklog")
   fi
 
   sendWorklog "$accessToken" "$pendingWorklogId" "$worklog"
