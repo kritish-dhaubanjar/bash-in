@@ -110,7 +110,7 @@ function predictWorklogDuration() {
 
   local worklog=$(jq -r '.worklog' <<< "$payload")
 
-  local worklogWithDuration=$(python "$WORKLOG_DURATION_PREDICT_PATH" "$worklog")
+  local worklogWithDuration=$(source "$WORKLOG_DURATION_VENV_PATH" && python "$WORKLOG_DURATION_PREDICT_PATH" "$worklog")
 
   local payloadWithDuration=$(jq --argjson worklog "$worklogWithDuration" '.worklog = $worklog' <<< "$payload")
 
