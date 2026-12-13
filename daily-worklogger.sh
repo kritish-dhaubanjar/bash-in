@@ -105,10 +105,21 @@ function getPendingWorklog() {
   echo "$pendingWorklog"
 }
 
-function sendWorklog() {
-  local accessToken=$1
-  local pendingWorklogId=$2
-  local projectInvolvement=$3
+function predictWorklogDuration() {
+  local payload=$1
+
+  local worklog=$(jq -r '.worklog' <<< "$payload")
+
+  local worklogWithDuration=$(python "$WORKLOG_DURATION_PREDICT_PATH" "$worklog")
+
+  local payloadWithDuration=$(jq --argjson worklog "$worklogWithDuration" '.worklog = $worklog' <<< "$payload")
+
+  echo "$payloadWithDuration"
+}
+
+function generateWorklog() {
+  local pendingWorklogId=$1
+  local projectInvolvement=$2
 
   local payload=$(cat <<-EOF
   {
@@ -149,6 +160,14 @@ function sendWorklog() {
 EOF
   )
 
+  echo "$payload"
+}
+
+function sendWorklog() {
+  local accessToken=$1
+  local pendingWorklogId=$2
+  local payload=$3
+
   local response=$(curl -s -w "%{http_code}" -X PUT "$ATTENDANCE_API_ENDPOINT/$pendingWorklogId" \
     -H 'accept: application/json' \
     -H 'content-type: application/json' \
@@ -170,13 +189,15 @@ while read -r credential; do
   at=$(date +"%Y-%m-%d %H:%M:%S")
 
   name=$(jq -r '.name' <<< "$credential")
-  switch=$(jq -r '.switch."daily-worklogger"' <<< "$credential")
+
+  isDailyWorkloggerSwitch=$(jq -r '.switch."daily-worklogger"' <<< "$credential")
+  isPredictWorklogHoursSwitch=$(jq -r '.switch."predict-worklog-hours"' <<< "$credential")
 
   WORKLOG["Coding"]=""
   WORKLOG["Meeting"]=""
   WORKLOG["Other"]=""
 
-  if [ "$switch" != "true" ]; then
+  if [ "$isDailyWorkloggerSwitch" != "true" ]; then
     logger -p user.info "info: [$at] skipping daily-worklogger for $name"
     continue
   fi
@@ -290,9 +311,9 @@ while read -r credential; do
     logger -p user.info "info: ${WORKLOG["Meeting"]}"
   fi
 
-  #######################################################
-  # getPendingWorklog, getProjectInvolvement, sendWorklog
-  #######################################################
+  #########################################################################
+  # getPendingWorklog, getProjectInvolvement, generateWorklog, sendWorklog
+  #########################################################################
   accessToken=$(jq -r '.accessToken' <<< "$credential")
   projectId=$(jq -r '.projectId' <<< "$credential")
 
@@ -311,7 +332,15 @@ while read -r credential; do
     continue
   fi
 
-  sendWorklog "$accessToken" "$pendingWorklogId" "$projectInvolvement"
+  worklog=$(generateWorklog "$pendingWorklogId" "$projectInvolvement")
+
+  if [ "$isPredictWorklogHoursSwitch" == "true" ]; then
+    logger -p user.info "info: [$at] predict-worklog-hours for $name"
+
+    $worklog=(predictWorklogDuration "$worklog")
+  fi
+
+  sendWorklog "$accessToken" "$pendingWorklogId" "$worklog"
 
   if [ $? -ne 0 ]; then
     logger -p user.err "error: [$at] failed to fill pending worklog of $name for $today"
