@@ -311,9 +311,9 @@ while read -r credential; do
     logger -p user.info "info: ${WORKLOG["Meeting"]}"
   fi
 
-  #########################################################################
-  # getPendingWorklog, getProjectInvolvement, generateWorklog, sendWorklog
-  #########################################################################
+  #################################################################################################
+  # getPendingWorklog, getProjectInvolvement, generateWorklog, predictWorklogDuration, sendWorklog
+  #################################################################################################
   accessToken=$(jq -r '.accessToken' <<< "$credential")
   projectId=$(jq -r '.projectId' <<< "$credential")
 
