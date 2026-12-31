@@ -25,8 +25,9 @@ checkCalendar(){
 
   holiday=$(echo $json | jq -r '.data[0].holiday | type')
   leave=$(echo $json | jq -r '.data[0].leave | type')
+  worklog=$(echo $json | jq -r '.data[0].worklog | type')
 
-  echo "$workDate $holiday $leave"
+  echo "$workDate $holiday $leave $worklog"
 }
 
 updateAttendance(){
@@ -74,7 +75,7 @@ while read -r credential; do
     continue
   fi
 
-  read -r workDate holiday leave <<< "$calendar"
+  read -r workDate holiday leave worklog <<< "$calendar"
 
   if [ "$holiday" != "null" ]; then
     logger -p user.info "info: [$at] skipping for holiday on $workDate"
@@ -82,7 +83,12 @@ while read -r credential; do
   fi
 
   if [ "$leave" != "null" ]; then
-    logger -p user.info "info: [$at] skipping for leave on $workDate"
+    logger -p user.info "info: [$at] skipping for leave on $workDate for $name"
+    continue
+  fi
+
+  if [ "$worklog" != "null" ]; then
+    logger -p user.info "info: [$at] skipping for submitted worklog on $workDate for $name"
     continue
   fi
 
