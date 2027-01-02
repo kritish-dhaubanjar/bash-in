@@ -106,13 +106,10 @@ function getPendingWorklog() {
 }
 
 function predictWorklogDuration() {
-  local payload=$1
+  local employeeId=$1
+  local payload=$2
 
-  local worklog=$(jq -r '.worklog' <<< "$payload")
-
-  local worklogWithDuration=$(source "$WORKLOG_DURATION_VENV_PATH" && python "$WORKLOG_DURATION_PREDICT_PATH" "$worklog")
-
-  local payloadWithDuration=$(jq --argjson worklog "$worklogWithDuration" '.worklog = $worklog' <<< "$payload")
+  local payloadWithDuration=$(source "$WORKLOG_DURATION_VENV_PATH" && python "$WORKLOG_DURATION_PREDICT_PATH" "$employeeId" "$payload")
 
   echo "$payloadWithDuration"
 }
@@ -324,6 +321,7 @@ while read -r credential; do
     continue
   fi
 
+  employeeId=$(jq -r '.employee.id' <<< "$pendingWorklog")
   pendingWorklogId=$(jq -r '.worklog.id' <<< "$pendingWorklog")
   projectInvolvement=$(getProjectInvolvement "$accessToken" "$projectId")
 
@@ -337,7 +335,7 @@ while read -r credential; do
   if [ "$isPredictWorklogHoursSwitch" == "true" ]; then
     logger -p user.info "info: [$at] predict-worklog-hours for $name"
 
-    worklog=$(predictWorklogDuration "$worklog")
+    worklog=$(predictWorklogDuration "$employeeId" "$worklog")
   fi
 
   sendWorklog "$accessToken" "$pendingWorklogId" "$worklog"
